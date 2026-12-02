@@ -198,7 +198,7 @@ void Screen::poll(float deltaTime) {
                 }
             }
             if (e.key.keysym.sym == SDLK_h) {
-                debug_menu = !debug_menu;
+                debug_menu = !debug_menu; // Esto evita hacer click al estar ne debug mode, ver bien.
                 debug_chunk = !debug_chunk;
                 debug_axes = !debug_axes;
                 crosshairVisible = !crosshairVisible;

@@ -2,6 +2,7 @@
 #include "../include/world.h"
 #include <chrono>
 #include <cstdlib>
+#include <glm/ext/vector_int2.hpp>
 #include <sys/types.h>
 bool detectBlock(Screen& screen, World& mundo, vec3& blockSelect, vec3& blockFace, bool& colocar) {
     vec3 pos = screen.getCamera().getPosition();

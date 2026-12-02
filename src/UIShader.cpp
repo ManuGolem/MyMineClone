@@ -169,7 +169,7 @@ UIShader::UIShader() {
 void UIShader::drawDebugMenu(const glm::mat4& view, const glm::mat4& projection, const glm::vec3& cameraPosition) {
 }
 void UIShader::drawChunk(const glm::mat4& view, const glm::mat4& projection, const glm::vec3& cameraPosition) {
-    // TODO: Esta funcion anda bastante mal, tengo que mejorarla.
+
     glUseProgram(shaderProgram);
     glEnable(GL_DEPTH_TEST);
     setViewMatrix(glm::value_ptr(view));
@@ -197,8 +197,8 @@ void UIShader::drawChunk(const glm::mat4& view, const glm::mat4& projection, con
             float inicioChunkZ;
             float xi, xf, zi, zf;
             if (i == 0) {
-                inicioChunkX = chunkX * 16;
-                inicioChunkZ = chunkZ * 16;
+                inicioChunkX = chunkX * 16 - 0.5f;
+                inicioChunkZ = chunkZ * 16 - 0.5f;
                 x = inicioChunkX + j * 2;
                 z = inicioChunkZ;
                 xi = inicioChunkX;
@@ -206,8 +206,8 @@ void UIShader::drawChunk(const glm::mat4& view, const glm::mat4& projection, con
                 xf = inicioChunkX + 16.0f;
                 zf = zi;
             } else if (i == 1) {
-                inicioChunkX = chunkX * 16;
-                inicioChunkZ = chunkZ * 16;
+                inicioChunkX = chunkX * 16 - 0.5f;
+                inicioChunkZ = chunkZ * 16 - 0.5;
                 x = inicioChunkX + 2.0f + j * 2;
                 z = inicioChunkZ + 16.0f;
                 xi = inicioChunkX;
@@ -216,8 +216,8 @@ void UIShader::drawChunk(const glm::mat4& view, const glm::mat4& projection, con
                 zf = zi;
 
             } else if (i == 2) {
-                inicioChunkX = chunkX * 16;
-                inicioChunkZ = chunkZ * 16;
+                inicioChunkX = chunkX * 16 - 0.5f;
+                inicioChunkZ = chunkZ * 16 - 0.5f;
                 x = inicioChunkX;
                 z = inicioChunkZ + 2.0f + j * 2;
                 xi = x;
@@ -226,8 +226,8 @@ void UIShader::drawChunk(const glm::mat4& view, const glm::mat4& projection, con
                 zf = inicioChunkZ + 16.0f;
 
             } else {
-                inicioChunkX = chunkX * 16;
-                inicioChunkZ = chunkZ * 16;
+                inicioChunkX = chunkX * 16 - 0.5f;
+                inicioChunkZ = chunkZ * 16 - 0.5f;
                 x = inicioChunkX + 16;
                 z = inicioChunkZ + j * 2;
                 xi = x;
@@ -235,12 +235,15 @@ void UIShader::drawChunk(const glm::mat4& view, const glm::mat4& projection, con
                 xf = xi;
                 zf = inicioChunkZ + 16.0f;
             }
-            float vertices[] = {x, altura - 10.0f * 16, z, x, altura + 10.0f * 16, z, xi, alturaVieja + 2.0f * j - 8.0f, zi, xf, alturaVieja + 2.0f * j - 8.0f, zf};
+            float vertices[] = {x,  altura - 10.0f * 16,           z,   // Vertice inicial de la linea verde
+                                x,  altura + 10.0f * 16,           z,   // Vertice final de la linea verde (vertical)
+                                xi, alturaVieja + 2.0f * j - 8.0f, zi,  // Vertice inical de la linea roja
+                                xf, alturaVieja + 2.0f * j - 8.0f, zf}; // Vertice final de la linea roja( Horizontal)
             glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
             setColor(0.0f, 1.0f, 0.0f);
             glDrawArrays(GL_LINES, 0, 2);
             setColor(1.0f, 0.0f, 0.0f);
-            glDrawArrays(GL_LINES, 2, 4);
+            glDrawArrays(GL_LINES, 2, 2);
         }
     }
     glDisable(GL_DEPTH_TEST);
