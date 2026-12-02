@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(SDL2 REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(SDL2_ttf REQUIRED)
 set(OpenGL_GL_PREFERENCE GLVND)
 
 add_library(glad STATIC src_glad/glad.c)
@@ -21,6 +22,7 @@ target_include_directories(MineClone PRIVATE
 target_link_libraries(MineClone
     glad
     SDL2::SDL2
+    SDL2_ttf::SDL2_ttf
     OpenGL::GL
 )
 
