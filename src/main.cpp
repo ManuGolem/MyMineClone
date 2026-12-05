@@ -57,8 +57,7 @@ int main() {
         fpsTimer += deltaTime;
         if (fpsTimer >= 1.0f) { // Esto sacar a interfaz despues
             float FPS = frameCount / fpsTimer;
-            screen.setFPS(FPS, timeRenderUs, timeInputUs, timeDetectUs, timeUpdateUs, timeRenderUs, timeSwapUs, timeClearUs);
-
+            screen.setFPS(FPS, timeRenderUs, timeInputUs, timeDetectUs, timeUpdateUs, timeRenderUIUs, timeSwapUs, timeClearUs);
             frameCount = 0;
             fpsTimer = 0;
         }
