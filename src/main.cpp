@@ -49,11 +49,6 @@ int main() {
     int frameCount = 0;
     float fpsTimer = 0.0f;
     while (screen.isRunning()) {
-        // Limpiar frame anterior
-        auto iClear = std::chrono::high_resolution_clock::now();
-        screen.clear();
-        auto fClear = std::chrono::high_resolution_clock::now();
-        timeClearUs = std::chrono::duration_cast<std::chrono::microseconds>(fClear - iClear).count();
         // FPS y deltatime
         Uint32 currentFrame = SDL_GetTicks();
         float deltaTime = (currentFrame - lastFrame) / 1000.0f;
@@ -62,18 +57,16 @@ int main() {
         fpsTimer += deltaTime;
         if (fpsTimer >= 1.0f) { // Esto sacar a interfaz despues
             float FPS = frameCount / fpsTimer;
-            std::cout << "FPS reales: " << FPS << " | Render: " << (timeRenderUs / 1000.0) << "ms"
-                      << " | Input: " << (timeInputUs / 1000.0) << "ms"
-                      << " | Detect: " << (timeDetectUs / 1000.0) << "ms"
-                      << " | Update: " << (timeUpdateUs / 1000.0) << "ms"
-                      << " | UI: " << (timeRenderUIUs / 1000.0) << "ms"
-                      << " | Swap: " << (timeSwapUs / 1000.0) << "ms"
-                      << " | Clear: " << (timeClearUs / 1000.0) << "ms"
-                      << "        \r";
-            std::cout.flush();
+            screen.setFPS(FPS, timeRenderUs, timeInputUs, timeDetectUs, timeUpdateUs, timeRenderUs, timeSwapUs, timeClearUs);
+
             frameCount = 0;
             fpsTimer = 0;
         }
+        // Limpiar frame anterior
+        auto iClear = std::chrono::high_resolution_clock::now();
+        screen.clear();
+        auto fClear = std::chrono::high_resolution_clock::now();
+        timeClearUs = std::chrono::duration_cast<std::chrono::microseconds>(fClear - iClear).count();
         // Inputs
 
         auto iInput = std::chrono::high_resolution_clock::now();

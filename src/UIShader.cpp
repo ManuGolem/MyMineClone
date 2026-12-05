@@ -1,6 +1,9 @@
 #include "../include/UIShader.h"
 #include "../include/blocksRegistry.h"
 #include "../include/stb_image.h"
+#include <SDL2/SDL_pixels.h>
+#include <SDL2/SDL_surface.h>
+#include <SDL2/SDL_ttf.h>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <iostream>
 #include <string.h>
@@ -165,8 +168,71 @@ UIShader::UIShader() {
     loadTexture("../textures/creativeInventory/tab_bottom_selected_left.png", tabBotSelectedLeftTextureID);
     loadTexture("../textures/creativeInventory/tab_top_selected_middle.png", tabTopSelectedMidTextureID);
     loadTexture("../textures/creativeInventory/scroller.png", scrollerTextureID);
+    loadFont("../assets/fonts/CommitMono-400-Regular.otf", 24);
 }
 void UIShader::drawDebugMenu(const glm::mat4& view, const glm::mat4& projection, const glm::vec3& cameraPosition) {
+}
+void UIShader::loadFont(std::string path, int size) {
+    if (fontBase) {
+        TTF_CloseFont(fontBase);
+    }
+    fontBase = TTF_OpenFont(path.c_str(), size);
+    if (!fontBase) {
+        std::cerr << "TTF_OpenFont falló para " << path << ": " << TTF_GetError() << std::endl;
+    }
+}
+void UIShader::drawText(std::string text, glm::ivec2 position, int windowWidth, int windowHeight, SDL_Color textColor, int fontSize) {
+    if (!fontBase)
+        return;
+    SDL_Surface* surface = TTF_RenderText_Blended_Wrapped(fontBase, text.c_str(), textColor, 0);
+    if (!surface)
+        return;
+    SDL_Surface* rgba = SDL_ConvertSurfaceFormat(surface, SDL_PIXELFORMAT_RGBA32, 0);
+    SDL_FreeSurface(surface);
+    if (!rgba)
+        return;
+    // hasta aca entiendo
+    // Lo de aca para abajo me lo tiro la ia pero todavia no entiendo.
+    GLuint tex;
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, rgba->w, rgba->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba->pixels);
+
+    int w = rgba->w;
+    int h = rgba->h;
+    SDL_FreeSurface(rgba);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+
+    glUseProgram(uiShaderProgram);
+
+    glm::mat4 projection = glm::ortho(0.0f, (float)windowWidth, 0.0f, (float)windowHeight);
+    glm::mat4 view = glm::mat4(1.0f);
+    glm::mat4 model =
+        glm::translate(glm::mat4(1.0f), glm::vec3((float)position.x, (float)position.y, 0.0f)) * glm::scale(glm::mat4(1.0f), glm::vec3((float)w, (float)h, 1.0f));
+
+    glUniformMatrix4fv(uiModelLoc, 1, GL_FALSE, glm::value_ptr(model));
+    glUniformMatrix4fv(uiViewLoc, 1, GL_FALSE, glm::value_ptr(view));
+    glUniformMatrix4fv(uiProjLoc, 1, GL_FALSE, glm::value_ptr(projection));
+
+    glUniform4f(uiColorLoc, 1.0f, 1.0f, 1.0f, 1.0f);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glUniform1i(uiTextureLoc, 0);
+
+    glBindVertexArray(uiVAO);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+    glBindVertexArray(0);
+    glDisable(GL_BLEND);
+    glDeleteTextures(1, &tex);
+    glUseProgram(0);
 }
 void UIShader::drawChunk(const glm::mat4& view, const glm::mat4& projection, const glm::vec3& cameraPosition) {
 

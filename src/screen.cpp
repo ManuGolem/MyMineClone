@@ -3,10 +3,13 @@
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_mouse.h>
 #include <SDL2/SDL_scancode.h>
+#include <SDL2/SDL_ttf.h>
 #include <glm/fwd.hpp>
-
+#include <iomanip>
+#include <sstream>
 Screen::Screen() {
     SDL_Init(SDL_INIT_VIDEO);
+    TTF_Init();
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -380,10 +383,17 @@ void Screen::renderUI() {
         uiShader->drawChunk(camera.getViewMatrix(), camera.getProjectionMatrix(), camera.getPosition());
     }
     if (debug_menu) {
+        if (detailFPS != "") {
+            uiShader->drawText(detailFPS, {50, windowHeight - 500}, windowWidth, windowHeight, {50, 205, 50, 255}, 100);
+        }
         if (debug_camera) {
             uiShader->drawDebugMenu(debugCamera.getViewMatrix(), debugCamera.getProjectionMatrix(), debugCamera.getPosition());
         } else {
             uiShader->drawDebugMenu(camera.getViewMatrix(), camera.getProjectionMatrix(), camera.getPosition());
+        }
+    } else {
+        if (simpleFPS != "") {
+            uiShader->drawText(simpleFPS, {50, windowHeight - 50}, windowWidth, windowHeight, {255, 255, 255, 100}, 100);
         }
     }
     if (crosshairVisible) {
@@ -418,6 +428,27 @@ void Screen::renderBlockOutline(int x, int y, int z) {
     if (previousProgram != 0 && previousProgram != (GLint)uiShader->getProgram()) {
         glUseProgram(previousProgram);
     }
+}
+void Screen::setFPS(float fps, double timeRenderUs, double timeInputUs, double timeDetectUs, double timeUpdateUs, double timeRenderUIUs, double timeSwapUs,
+                    double timeClearUs) {
+    std::stringstream ssFps;
+    ssFps << std::fixed << std::setprecision(1);
+    ssFps << "FPS: " << fps;
+    simpleFPS = ssFps.str();
+
+    std::stringstream ssDetail;
+    ssDetail << std::fixed << std::setprecision(2);
+
+    ssDetail << "FPS: " << fps << "\n"
+             << "Render: " << (timeRenderUs / 1000.0) << " ms\n"
+             << "Input: " << (timeInputUs / 1000.0) << " ms\n"
+             << "Detect: " << (timeDetectUs / 1000.0) << " ms\n"
+             << "Update: " << (timeUpdateUs / 1000.0) << " ms\n"
+             << "UI: " << (timeRenderUIUs / 1000.0) << " ms\n"
+             << "Swap: " << (timeSwapUs / 1000.0) << " ms\n"
+             << "Clear: " << (timeClearUs / 1000.0) << " ms";
+
+    detailFPS = ssDetail.str();
 }
 
 Screen::~Screen() {

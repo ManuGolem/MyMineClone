@@ -5,6 +5,7 @@
 #include "glad.h"
 #include <SDL2/SDL.h>
 #include <iostream>
+#include <string>
 using namespace std;
 struct elemClickeable {
     int x1;
@@ -60,6 +61,8 @@ class Screen {
     bool debug_chunk = false;
     bool debug_menu = false;
     bool debug_camera = false;
+    string detailFPS = "";
+    string simpleFPS = "";
 
   public:
     Screen();
@@ -104,4 +107,6 @@ class Screen {
     bool isDebugCamera() const {
         return debug_camera;
     }
+    void setFPS(float fps, double timeRenderUs, double timeInputUs, double timeDetectUs, double timeUpdateUs, double timeRenderUIUs, double timeSwapUs,
+                double timeClearUs);
 };

@@ -1,5 +1,8 @@
 #pragma once
 #include "glad.h"
+#include <SDL2/SDL_pixels.h>
+#include <SDL2/SDL_ttf.h>
+#include <glm/ext/vector_int2.hpp>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -20,6 +23,9 @@ class UIShader {
     unsigned int uiModelLoc, uiViewLoc, uiProjLoc;
     unsigned int uiTextureLoc, uiColorLoc;
     unsigned int uiVAO, uiVBO, uiEBO;
+    // Fuente
+    TTF_Font* fontBase = nullptr;
+    void loadFont(std::string path, int size);
     // Textura de la hotbar
     unsigned int hotbarTextureID;
     unsigned int selectorTextureID;
@@ -62,6 +68,7 @@ class UIShader {
     void drawCrosshair(int screenWidth, int screenHeight, int size = 10, float r = 1.0f, float g = 1.0f, float b = 1.0f);
     void drawHotbar(int windowWidth, int windowHeight, int hotbarNumSelected, vector<int> blockTypes);
     void drawBlockClicked(int type, float posX, float posY, int width, int height);
+    void drawText(std::string text, glm::ivec2 position, int windowWidth, int windowHeight, SDL_Color textColor, int fontSize);
     void drawCreativeInventory(int windowWidth, int windowHeight, vector<int> itemsInInventory, int tabTopSelected, vector<int> blocksInHotbar, int scrollInv,
                                int cantMaxScroll);
     void loadTexture(const string& path, unsigned int& textureID);
