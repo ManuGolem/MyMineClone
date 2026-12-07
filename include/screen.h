@@ -6,6 +6,7 @@
 #include <SDL2/SDL.h>
 #include <iostream>
 #include <string>
+#include <unordered_map>
 using namespace std;
 struct elemClickeable {
     int x1;
@@ -28,7 +29,7 @@ class Screen {
     const Uint8* teclado;
     Uint32 mouse;
     int mouseX, mouseY;
-    bool openMenu = false;
+    bool open_menu = false;
     bool gameInPause = false;
     bool rightClicked = false;
     bool leftClicked = false;

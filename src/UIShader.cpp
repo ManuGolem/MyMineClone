@@ -168,9 +168,10 @@ UIShader::UIShader() {
     loadTexture("../textures/creativeInventory/tab_bottom_selected_left.png", tabBotSelectedLeftTextureID);
     loadTexture("../textures/creativeInventory/tab_top_selected_middle.png", tabTopSelectedMidTextureID);
     loadTexture("../textures/creativeInventory/scroller.png", scrollerTextureID);
+    // Fuentes
     loadFont("../assets/fonts/CommitMono-400-Regular.otf", 24);
 }
-void UIShader::drawDebugMenu(const glm::mat4& view, const glm::mat4& projection, const glm::vec3& cameraPosition) {
+void UIShader::drawDebugMenu(int windowWidth, int windowHeight) {
 }
 void UIShader::loadFont(std::string path, int size) {
     if (fontBase) {

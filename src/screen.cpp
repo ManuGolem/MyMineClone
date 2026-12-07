@@ -24,14 +24,14 @@ Screen::Screen() {
     teclado = SDL_GetKeyboardState(NULL);
     SDL_SetRelativeMouseMode(SDL_TRUE);
     running = true;
-    openMenu = false;
+    open_menu = false;
     resize();
 }
 void Screen::resize() {
     SDL_SetWindowSize(window, windowWidth, windowHeight);
     glViewport(0, 0, windowWidth, windowHeight);
     camera.setAspectRatio(windowWidth, windowHeight);
-    makeClickeableAreas(windowWidth, windowHeight); // TODO: Fijarme si todas las boxes dependen de (w,h)
+    makeClickeableAreas(windowWidth, windowHeight);
 }
 
 Camera& Screen::getCamera() {
@@ -191,25 +191,30 @@ void Screen::poll(float deltaTime) {
                 if (inventoryOpen)
                     inventoryOpen = false;
                 else
-                    openMenu = !openMenu;
-                SDL_SetRelativeMouseMode(openMenu ? SDL_FALSE : SDL_TRUE);
+                    open_menu = !open_menu;
+                SDL_SetRelativeMouseMode(open_menu ? SDL_FALSE : SDL_TRUE);
             }
             if (e.key.keysym.sym == SDLK_e) {
-                if (!openMenu) {
+                if (!open_menu) {
                     inventoryOpen = !inventoryOpen;
                     SDL_SetRelativeMouseMode(inventoryOpen ? SDL_FALSE : SDL_TRUE);
                 }
             }
             if (e.key.keysym.sym == SDLK_h) {
                 debug_menu = !debug_menu; // Esto evita hacer click al estar ne debug mode, ver bien.
-                debug_chunk = !debug_chunk;
-                debug_axes = !debug_axes;
                 crosshairVisible = !crosshairVisible;
             }
+            if (e.key.keysym.sym == SDLK_g) {
+                debug_chunk = !debug_chunk;
+            }
+            if (e.key.keysym.sym == SDLK_y)
+                debug_axes = !debug_axes;
+            if (e.key.keysym.sym == SDLK_c)
+                debug_camera = !debug_camera;
         }
         // Mouse
         if (e.type == SDL_MOUSEBUTTONDOWN) {
-            if (!openMenu && !debug_menu && !inventoryOpen) {
+            if (!open_menu && !debug_menu && !inventoryOpen) {
                 SDL_SetRelativeMouseMode(SDL_TRUE);
 
                 if (e.button.button == SDL_BUTTON_RIGHT) {
@@ -306,7 +311,7 @@ void Screen::poll(float deltaTime) {
 
     int rel_x, rel_y;
     SDL_GetRelativeMouseState(&rel_x, &rel_y);
-    if (!openMenu && !inventoryOpen) {
+    if (!open_menu && !inventoryOpen) {
         if (debug_camera) {
             if (rel_x != 0 || rel_y != 0) {
                 debugCamera.processMouse((float)rel_x, (float)-rel_y);
@@ -385,11 +390,6 @@ void Screen::renderUI() {
     if (debug_menu) {
         if (detailFPS != "") {
             uiShader->drawText(detailFPS, {50, windowHeight - 500}, windowWidth, windowHeight, {50, 205, 50, 255}, 100);
-        }
-        if (debug_camera) {
-            uiShader->drawDebugMenu(debugCamera.getViewMatrix(), debugCamera.getProjectionMatrix(), debugCamera.getPosition());
-        } else {
-            uiShader->drawDebugMenu(camera.getViewMatrix(), camera.getProjectionMatrix(), camera.getPosition());
         }
     } else {
         if (simpleFPS != "") {
