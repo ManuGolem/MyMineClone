@@ -208,8 +208,8 @@ void UIShader::drawText(std::string text, glm::ivec2 position, int windowWidth, 
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, rgba->w, rgba->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba->pixels);
 
-        int w = rgba->w;
-        int h = rgba->h;
+        w = rgba->w;
+        h = rgba->h;
         SDL_FreeSurface(rgba);
         textCache[text] = {tex, w, h};
     }
