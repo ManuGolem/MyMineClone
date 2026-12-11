@@ -627,6 +627,7 @@ void Chunk::render() {
         if (!vertexData.empty()) {
             chunkBuffer->uploadData(vertexData, indexData);
         }
+        needsBufferUpdate = false;
     }
     chunkBuffer->render();
 }
