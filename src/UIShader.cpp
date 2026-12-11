@@ -185,13 +185,10 @@ void UIShader::loadFont(std::string path, int size) {
 void UIShader::drawText(std::string text, glm::ivec2 position, int windowWidth, int windowHeight, SDL_Color textColor, int fontSize) {
     if (!fontBase)
         return;
-    auto it = textCache.find(text);
-    GLuint tex;
     int w, h;
-    if (it != textCache.end()) {
-        tex = it->second.textureID;
-        w = it->second.width;
-        h = it->second.height;
+    if (text == textCache.text) {
+        w = textCache.width;
+        h = textCache.height;
     } else {
         SDL_Surface* surface = TTF_RenderText_Blended_Wrapped(fontBase, text.c_str(), textColor, 0);
         if (!surface)
@@ -200,18 +197,24 @@ void UIShader::drawText(std::string text, glm::ivec2 position, int windowWidth, 
         SDL_FreeSurface(surface);
         if (!rgba)
             return;
-        glGenTextures(1, &tex);
-        glBindTexture(GL_TEXTURE_2D, tex);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        if (textCache.textureID == 0) {
+            glGenTextures(1, &textCache.textureID);
+            glBindTexture(GL_TEXTURE_2D, textCache.textureID);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        } else {
+            glBindTexture(GL_TEXTURE_2D, textCache.textureID);
+        }
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, rgba->w, rgba->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba->pixels);
 
         w = rgba->w;
         h = rgba->h;
         SDL_FreeSurface(rgba);
-        textCache[text] = {tex, w, h};
+        textCache.width = w;
+        textCache.height = h;
+        textCache.text = text;
     }
 
     glEnable(GL_BLEND);
@@ -232,7 +235,7 @@ void UIShader::drawText(std::string text, glm::ivec2 position, int windowWidth, 
     glUniform4f(uiColorLoc, 1.0f, 1.0f, 1.0f, 1.0f);
 
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, tex);
+    glBindTexture(GL_TEXTURE_2D, textCache.textureID);
     glUniform1i(uiTextureLoc, 0);
 
     glBindVertexArray(uiVAO);
@@ -772,11 +775,8 @@ UIShader::~UIShader() {
             glDeleteTextures(1, &pair.second);
         }
     }
-    for (auto& pair : textCache) {
-        glDeleteTextures(1, &pair.second.textureID);
-    }
+    glDeleteTextures(1, &textCache.textureID);
 
     // Limpiar el mapa (esto libera la memoria interna del unordered_map)
     iconTexturesID.clear();
-    textCache.clear();
 }

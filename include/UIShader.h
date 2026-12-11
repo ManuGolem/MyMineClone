@@ -8,12 +8,13 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <string>
 #include <vector>
+using namespace std;
 struct CachedText {
     GLuint textureID;
     int width;
     int height;
+    string text;
 };
-using namespace std;
 class UIShader {
   private:
     // Shader para lineas
@@ -30,7 +31,7 @@ class UIShader {
     // Fuente
     TTF_Font* fontBase = nullptr;
     void loadFont(string path, int size);
-    unordered_map<string, CachedText> textCache;
+    CachedText textCache;
     // Textura de la hotbar
     unsigned int hotbarTextureID;
     unsigned int selectorTextureID;

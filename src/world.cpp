@@ -706,8 +706,8 @@ void World::update() {
 }
 World::~World() {
     threadRunning = false;
-    RequestCV.notify_one();
-    meshCV.notify_one();
+    RequestCV.notify_all();
+    meshCV.notify_all();
     if (creationThread.joinable()) {
         creationThread.join();
     }
