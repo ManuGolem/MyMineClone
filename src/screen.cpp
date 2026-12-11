@@ -28,7 +28,6 @@ Screen::Screen() {
     resize();
 }
 void Screen::resize() {
-    SDL_SetWindowSize(window, windowWidth, windowHeight);
     glViewport(0, 0, windowWidth, windowHeight);
     camera.setAspectRatio(windowWidth, windowHeight);
     makeClickeableAreas(windowWidth, windowHeight);
@@ -201,7 +200,7 @@ void Screen::poll(float deltaTime) {
                 }
             }
             if (e.key.keysym.sym == SDLK_h) {
-                debug_menu = !debug_menu; // Esto evita hacer click al estar ne debug mode, ver bien.
+                debug_menu = !debug_menu;
                 crosshairVisible = !crosshairVisible;
             }
             if (e.key.keysym.sym == SDLK_g) {
@@ -209,8 +208,25 @@ void Screen::poll(float deltaTime) {
             }
             if (e.key.keysym.sym == SDLK_y)
                 debug_axes = !debug_axes;
-            if (e.key.keysym.sym == SDLK_c)
+            if (e.key.keysym.sym == SDLK_c) {
                 debug_camera = !debug_camera;
+                if (debug_camera) { // Mejorar esto, ahora simplemente hacen un pasamanos con la camara
+                    debugCamera = camera;
+                }
+            }
+            if (e.key.keysym.sym == SDLK_v) { // Esto no funciona bien porque el SDL_SetWindowSize no actualiza el tamaño de la ventana correctamente, en linux al menos.
+                if (windowHeight == 720) {
+                    windowHeight = 1080;
+                } else {
+                    windowHeight = 720;
+                }
+                if (windowWidth == 1280) {
+                    windowWidth = 1920;
+                } else {
+                    windowWidth = 1280;
+                }
+                SDL_SetWindowSize(window, windowWidth, windowHeight);
+            }
         }
         // Mouse
         if (e.type == SDL_MOUSEBUTTONDOWN) {
